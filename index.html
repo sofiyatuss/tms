@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TMS Explorer</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, interview prep
+   IDEA a lab bench where you fire the coil yourself
+   PICTURE a cross-section of the head with the coil, its magnetic field reaching the cortex but never the hippocampus
+   COLOUR white ground, ink, field blue leads, tissue pinks support, pulse yellow accent
+   TYPE Space Grotesk + Inter
+   LAYOUT laptop: title on top, head left and controls right; phone: title, head, controls */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#151a22,#e8ebf1);--mute:light-dark(#596170,#9aa3b2);--line:light-dark(#e2e6ee,#272d38);--panel:light-dark(#f3f5fa,#161b24);--field:light-dark(#2f55ff,#7d97ff);--soft:light-dark(#e6ebff,#18213d);--zap:light-dark(#f5b000,#ffcf4a);--scalp:light-dark(#f4cfbf,#5a4038);--skull:light-dark(#fbf4e8,#cbbfac);--brain:light-dark(#f2bcb8,#7a4b52);--gm:light-dark(#d47f7b,#b26e74);--deep:light-dark(#8c2c4b,#ee8aa8);--good:light-dark(#0d8a5d,#4fd1a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:8px}h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:auto}
+.hero{background:var(--soft)}
+.lede{color:var(--mute);font-size:17px;margin-top:10px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px)}
+nav a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;white-space:nowrap;font-size:15px}
+nav a:hover{background:var(--panel)}
+.lab{display:grid;gap:20px;margin-top:22px}
+@media(min-width:900px){.lab{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.headfig{min-height:420px;background:var(--bg);border-radius:18px}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:18px}
+.sect .panel{background:var(--panel);border:0}
+.ctl{margin-bottom:16px}.ctl label{display:block;font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--field);border-color:var(--field);color:#fff}
+input[type=range]{width:100%;accent-color:var(--field);height:44px}
+.fire{font:600 16px Inter,sans-serif;width:100%;min-height:48px;border:0;border-radius:12px;background:var(--zap);color:#1a1400;cursor:pointer}
+.fire:active{transform:translateY(1px)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.read div{background:var(--panel);border-radius:12px;padding:10px 12px}
+.big{font:700 26px "Space Grotesk",sans-serif;white-space:nowrap}
+.small{font-size:14px;color:var(--mute)}
+.effect{border-left:4px solid var(--field);padding:6px 0 6px 12px;min-height:3.2em}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--panel);border-radius:16px;padding:16px}
+.tag{display:inline-block;font-size:13px;background:var(--soft);color:var(--field);border-radius:999px;padding:2px 10px;margin-bottom:8px;font-weight:600}
+.two{display:grid;gap:20px;margin-top:18px}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.bar{height:26px;border-radius:6px;background:var(--field);transition:width .45s}
+.bar.q{background:var(--mute);opacity:.45}
+.val{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}th{font-weight:600}
+.route{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));counter-reset:s}
+.stop{border-top:4px solid var(--field);padding-top:10px}
+.stop b{font-family:"Space Grotesk",sans-serif;font-size:18px;display:block;margin-bottom:4px}
+details{background:var(--panel);border-radius:14px;padding:14px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+details p{margin:10px 0 0}
+svg text{font:14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg text.in{stroke:var(--brain)}
+.ring{transform-box:fill-box;transform-origin:center;opacity:0}
+.ring.go{animation:zap .7s ease-out}
+@keyframes zap{0%{opacity:.95;transform:scale(.1)}100%{opacity:0;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.ring.go{animation:none}.bar{transition:none}}
+footer{color:var(--mute);font-size:14px}
+section{scroll-margin-top:56px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.row{grid-template-columns:7.5em minmax(0,1fr) 3em;font-size:14px}.headfig{min-height:340px}}
+</style>
+</head>
+<body>
+
+<section class="band hero" id="how"><div class="wrap">
+<h1>TMS Explorer</h1>
+<p class="lede">Transcranial magnetic stimulation: a coil on the scalp sends a magnetic pulse that induces a small current in the neurons underneath. Pick a target, set the strength and fire.</p>
+<div class="lab">
+<div class="fig headfig" id="head"><svg aria-label="Cross-section of the head with TMS coil and its field"></svg></div>
+<div class="panel">
+<div class="ctl"><label>Target</label><div class="seg" id="tgt"></div></div>
+<div class="ctl"><label for="pow">Pulse strength</label><input type="range" id="pow" min="1" max="10" value="6"></div>
+<button class="fire" id="fire">Fire pulse</button>
+<div class="read"><div><div class="small">Field reaches</div><div class="big" id="r1"></div></div><div><div class="small">Hippocampus is</div><div class="big" id="r2"></div></div></div>
+<div class="effect" id="eff"></div>
+<p class="small" style="margin-top:12px">Front of the head is on the left. Depths are approximate: TMS acts on roughly the top 2 to 3 cm.</p>
+</div></div></div></section>
+
+<nav><a href="#how">How it works</a><a href="#exp">Experiments</a><a href="#alz">Alzheimer's</a><a href="#methods">Methods</a><a href="#eeg">TMS + EEG</a><a href="#links">Connections</a><a href="#quiz">Quiz</a></nav>
+
+<section class="band sect" id="exp"><div class="wrap">
+<h2>Disrupt an area, see what breaks</h2>
+<p>fMRI shows which areas are active, but that is correlation. TMS can briefly knock out an area in a healthy person, a "virtual lesion", so it tests whether the area is actually needed.</p>
+<div class="grid3" id="cards" style="margin-top:16px"></div>
+<div class="two">
+<div><h3>Simulator: when does seeing happen?</h3><p>A letter flashes on screen, then a pulse hits the visual cortex after a delay. Drag the delay and watch how often the letter is still seen.</p>
+<label for="delay" style="font-weight:600">Pulse delay: <span id="dv"></span></label><input type="range" id="delay" min="0" max="250" value="100">
+<div class="read"><div><div class="small">Letter seen</div><div class="big" id="dseen"></div></div><div><div class="small">Verdict</div><div id="dverd" style="font-weight:600;padding-top:4px"></div></div></div></div>
+<div class="fig" id="mask"><svg aria-label="Accuracy against pulse delay"></svg></div>
+</div></div></section>
+
+<section class="band sect" id="alz" style="background:var(--soft)"><div class="wrap">
+<h2>TMS and Alzheimer's: a possible biomarker</h2>
+<p>A biomarker is a measurable sign of disease. TMS gives a measurable response, the size of a thumb twitch, and in Alzheimer's that response follows a different pattern.</p>
+<div class="seg" id="grp" style="margin:12px 0"><button aria-pressed="true" data-v="h">Healthy brain</button><button aria-pressed="false" data-v="a">Alzheimer's</button></div>
+<div class="two" style="margin-top:6px">
+<div class="panel"><h3>Short-latency afferent inhibition</h3><p class="small">A small pulse at the wrist, then about 20 ms later a TMS pulse over motor cortex. Normally the wrist signal dampens the twitch, and that dampening needs acetylcholine, which is lost early in Alzheimer's.</p>
+<div class="row"><span>TMS alone</span><div><div class="bar q" style="width:100%"></div></div><span class="val">100%</span></div>
+<div class="row"><span>Wrist + TMS</span><div><div class="bar" id="saib"></div></div><span class="val" id="saiv"></span></div>
+<p id="sait" style="margin-top:10px;font-weight:600"></p></div>
+<div class="panel"><h3>LTP-like plasticity</h3><p class="small">After a burst of repeated TMS, the twitch normally stays bigger for a while. It's a human echo of Kandel's finding that learning strengthens synapses.</p>
+<div class="fig" id="plast" style="min-height:250px"><svg aria-label="Twitch size after a TMS burst"></svg></div></div>
+</div>
+<p class="small" style="margin-top:14px">Values are illustrative of the typical pattern, not data from one study. As a treatment, repeated TMS over the precuneus slowed decline over about six months in a trial by Koch's group (2022), but studies are still small.</p>
+</div></section>
+
+<section class="band sect" id="methods"><div class="wrap">
+<h2>Every method trades "when" against "where"</h2>
+<p>Temporal resolution is how precisely a method tells you <b>when</b> activity happens. Spatial resolution is <b>where</b>. Top right is best on both. Filled dots interfere with the brain, so they can test causation; hollow dots only record.</p>
+<div class="fig" id="map" style="min-height:400px"><svg aria-label="Methods by temporal and spatial resolution"></svg></div>
+<div class="scroll"><table><thead><tr><th>Method</th><th>When</th><th>Where</th><th>Reaches deep?</th><th>Causal?</th><th>In humans?</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div></section>
+
+<section class="band sect" id="eeg" style="background:var(--panel)"><div class="wrap">
+<h2>TMS + EEG: poke the brain, listen to the echo</h2>
+<div class="two" style="margin-top:4px">
+<div><p>TMS is the input: it pokes one area. EEG is the output: it records, millisecond by millisecond, how the brain responds. The result is a TMS-evoked potential, a chain of peaks named by direction and timing (N for negative, P for positive, then milliseconds).</p>
+<p>How strong and how far the echo spreads shows how excitable and connected an area is. It is used to study consciousness (the echo is short and local in deep sleep or coma), depression and dementia.</p>
+<p>It also covers each method's gap: TMS can't record, and EEG can't interfere.</p></div>
+<div class="fig" id="tep" style="min-height:280px;background:var(--bg);border-radius:16px"><svg aria-label="TMS-evoked potential trace"></svg></div>
+</div></div></section>
+
+<section class="band sect" id="links"><div class="wrap">
+<h2>From Kandel's sea slug to Alzheimer's</h2>
+<p>How this connects to everything we covered.</p>
+<div class="route" id="route" style="margin-top:18px"></div>
+</div></section>
+
+<section class="band sect" id="quiz" style="background:var(--soft)"><div class="wrap">
+<h2>Interview-style questions</h2>
+<p>Answer out loud first, then open to check.</p>
+<div id="qs"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">Made for Sofi's psychopathology and neuroscience interview prep. Figures are approximate and for learning.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const T=[{k:"motor",n:"Motor cortex",a:-4,e:"A twitch in the thumb of the opposite hand. Its size, the motor evoked potential, is the standard TMS measure."},
+{k:"pfc",n:"Prefrontal (DLPFC)",a:-48,e:"No visible sign. Used to test working memory and, with repeated TMS, as an approved depression treatment."},
+{k:"broca",n:"Broca's area",a:-78,e:"Speech hesitates and picture naming slows. Used to map language before surgery."},
+{k:"par",n:"Parietal",a:38,e:"Attention to one side of space can briefly drop, mimicking neglect after a stroke."},
+{k:"vis",n:"Visual cortex",a:105,e:"Brief flashes of light called phosphenes, even with eyes closed."}];
+let tgt=T[0];
+$('tgt').innerHTML=T.map((t,i)=>`<button data-i="${i}" aria-pressed="${i==0}">${t.n}</button>`).join('');
+$('tgt').onclick=e=>{const b=e.target.closest('button');if(!b)return;tgt=T[+b.dataset.i];$('tgt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));head()};
+const pow=$('pow');pow.oninput=()=>head();
+const hs=$('head'),hsv=hs.querySelector('svg');let geo=null;
+function head(){const W=hs.clientWidth,H=hs.clientHeight;const ry=Math.min(H/2.55,(W-24)/2.95),rx=ry*1.2,cx=W/2+ry*.04,cy=H/2+ry*.08,pc=ry/9.5;
+const reach=1+.28*(+pow.value);const a=tgt.a*Math.PI/180;const px=cx+rx*Math.sin(a),py=cy-ry*Math.cos(a);
+let nx=(px-cx)/(rx*rx),ny=(py-cy)/(ry*ry);const nl=Math.hypot(nx,ny);nx/=nl;ny/=nl;const rot=Math.atan2(ny,nx)*180/Math.PI+90;
+const hx=cx+.06*rx,hy=cy+.24*ry;const dist=Math.hypot(hx-px,hy-py)/pc;
+let sulci='';for(let k=0;k<34;k++){const t=k/34*Math.PI*2+.09,bx=cx+(rx-1.3*pc)*Math.cos(t),by=cy+(ry-1.3*pc)*Math.sin(t),ix=cx+(rx-2.1*pc)*Math.cos(t+.03),iy=cy+(ry-2.1*pc)*Math.sin(t+.03);if(by<cy+ry*.62)sulci+=`<line x1="${bx}" y1="${by}" x2="${ix}" y2="${iy}" stroke="var(--gm)" stroke-width="2" stroke-linecap="round"/>`}
+const ux=(hx-px)/Math.hypot(hx-px,hy-py),uy=(hy-py)/Math.hypot(hx-px,hy-py),rr=Math.min(reach,dist)*pc;
+hsv.innerHTML=`<defs><clipPath id="hc"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}"/></clipPath><radialGradient id="fg"><stop offset="0" stop-color="var(--field)" stop-opacity=".75"/><stop offset=".7" stop-color="var(--field)" stop-opacity=".35"/><stop offset="1" stop-color="var(--field)" stop-opacity="0"/></radialGradient></defs>
+<path d="M${cx-rx*.97} ${cy+ry*.02} L${cx-rx-ry*.14} ${cy+ry*.22} L${cx-rx*.93} ${cy+ry*.33}Z" fill="var(--scalp)"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--scalp)"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx-.5*pc}" ry="${ry-.5*pc}" fill="var(--skull)"/>
+<ellipse cx="${cx}" cy="${cy}" rx="${rx-1.25*pc}" ry="${ry-1.25*pc}" fill="var(--brain)" stroke="var(--gm)" stroke-width="${.35*pc}"/>${sulci}
+<ellipse cx="${hx}" cy="${hy}" rx="${1.8*pc}" ry="${.65*pc}" transform="rotate(-14 ${hx} ${hy})" fill="var(--deep)"/>
+<g clip-path="url(#hc)"><circle cx="${px}" cy="${py}" r="${reach*pc*1.25}" fill="url(#fg)"/><circle class="ring" id="ring" cx="${px}" cy="${py}" r="${reach*pc*1.25}" fill="none" stroke="var(--zap)" stroke-width="5"/></g>
+<line x1="${px}" y1="${py}" x2="${hx}" y2="${hy}" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="4 5" opacity=".6"/>
+<line x1="${px}" y1="${py}" x2="${px+ux*rr}" y2="${py+uy*rr}" stroke="var(--field)" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(${px} ${py}) rotate(${rot})"><rect x="${-.3*pc}" y="${-3.4*pc}" width="${.6*pc}" height="${2.4*pc}" rx="3" fill="var(--ink)"/><circle cx="${-1.25*pc}" cy="${-.75*pc}" r="${1.15*pc}" fill="none" stroke="var(--ink)" stroke-width="${.42*pc}"/><circle cx="${1.25*pc}" cy="${-.75*pc}" r="${1.15*pc}" fill="none" stroke="var(--ink)" stroke-width="${.42*pc}"/></g>
+<text class="in" x="${hx}" y="${hy+1.1*pc+14}" text-anchor="middle">hippocampus</text>
+<text class="in" x="${cx}" y="${cy-.05*ry}" text-anchor="middle">cortex (folded surface)</text>
+<text x="${cx-rx-4}" y="${cy-ry*.55}" text-anchor="end">front</text>`;
+geo=1;$('r1').textContent=reach.toFixed(1)+' cm';$('r2').textContent=dist.toFixed(1)+' cm';
+$('eff').innerHTML=reach<1.5?'<b>Too weak.</b> The field fades in the scalp and skull before it reaches the cortex, about 1.3 cm down.':`<b>${tgt.n}:</b> ${tgt.e}<br><span class="small">The hippocampus stays out of reach at any strength.</span>`}
+const hro=new ResizeObserver(head);hro.observe(hs);
+$('fire').onclick=()=>{const r=$('ring');if(!r)return;r.classList.remove('go');void r.getBBox();r.classList.add('go')};
+
+const E=[["Vision","Visual cortex","A pulse about 80 to 120 ms after a letter appears often stops people seeing it. Shows when visual processing happens, not just where."],
+["Memory encoding","Left prefrontal","Disrupting it while people learn a word list means fewer words recalled later. It helps encode memories."],
+["Language","Broca's area","Pulses slow picture naming or disrupt speech, mapping where words are produced."],
+["Attention","Right parietal","People briefly ignore one side of space, like the neglect seen after a right-hemisphere stroke."],
+["Music","Auditory and premotor","Tests whether these areas are needed for keeping rhythm or recognising melodies, a link to music and memory research."],
+["Depression treatment","DLPFC","Repeated TMS (rTMS) is an approved treatment when antidepressants haven't worked. It's also used for OCD and smoking."]];
+$('cards').innerHTML=E.map(e=>`<div class="card"><span class="tag">${e[1]}</span><h3>${e[0]}</h3><p style="margin:0">${e[2]}</p></div>`).join('');
+
+const seen=t=>100-80*Math.exp(-(((t-100)/34)**2));
+const ms=$('mask'),msv=ms.querySelector('svg'),dl=$('delay');
+function mask(){const W=ms.clientWidth,H=ms.clientHeight,L=46,R=16,Tp=18,B=54,w=W-L-R,h=H-Tp-B;const X=t=>L+t/250*w,Y=v=>Tp+(1-v/100)*h;
+let d='';for(let t=0;t<=250;t+=2)d+=(t?'L':'M')+X(t)+' '+Y(seen(t));const t0=+dl.value,s=seen(t0);
+const xt=(W<520?[0,100,200]:[0,50,100,150,200,250]).map(t=>`<text x="${X(t)}" y="${H-B+22}" text-anchor="middle">${t}</text>`).join('');
+msv.innerHTML=`<rect x="${X(78)}" y="${Tp}" width="${X(122)-X(78)}" height="${h}" fill="var(--soft)"/>
+${[0,50,100].map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}%</text>`).join('')}${xt}
+<text x="${L+w/2}" y="${H-2}" text-anchor="middle" fill="var(--mute)">ms after the letter</text>
+<path d="${d}" fill="none" stroke="var(--field)" stroke-width="3"/>
+<line x1="${X(t0)}" x2="${X(t0)}" y1="${Tp}" y2="${Tp+h}" stroke="var(--zap)" stroke-width="3"/><circle cx="${X(t0)}" cy="${Y(s)}" r="7" fill="var(--zap)" stroke="var(--bg)" stroke-width="2"/>
+<text x="${X(100)}" y="${Y(10)}" text-anchor="middle">blind window</text>`;
+$('dv').textContent=t0+' ms';$('dseen').textContent=Math.round(s)+'%';$('dverd').textContent=s<45?'Vision disrupted: the cortex was still processing the letter.':t0<78?'Too early: the signal hasn\'t arrived yet.':'Too late: processing already finished.'}
+const mro=new ResizeObserver(mask);mro.observe(ms);dl.oninput=mask;
+
+let grp='h';const ps=$('plast'),psv=ps.querySelector('svg');
+const P={h:t=>t<0?100:100+42*Math.exp(-t/22),a:t=>t<0?100:100+8*Math.exp(-t/9)};
+function plast(){const W=ps.clientWidth,H=ps.clientHeight,L=48,R=84,Tp=14,B=54,w=W-L-R,h=H-Tp-B;const X=t=>L+(t+5)/45*w,Y=v=>Tp+(1-(v-90)/60)*h;
+const line=k=>{let d='';for(let t=-5;t<=40;t+=1)d+=(t>-5?'L':'M')+X(t)+' '+Y(P[k](t));return d};
+const s=k=>k==grp?'var(--field)':'var(--mute)',o=k=>k==grp?1:.4;
+psv.innerHTML=`${[100,125,150].map(v=>`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+5}" text-anchor="end">${v}%</text>`).join('')}
+<rect x="${X(-1)}" y="${Tp}" width="${X(0)-X(-1)}" height="${h}" fill="var(--zap)"/><text x="${X(0)+6}" y="${Tp+14}">burst</text>
+${[0,20,40].map(t=>`<text x="${X(t)}" y="${H-B+22}" text-anchor="middle">${t}</text>`).join('')}<text x="${L+w/2}" y="${H-2}" text-anchor="middle" fill="var(--mute)">minutes after</text>
+${['a','h'].map(k=>`<path d="${line(k)}" fill="none" stroke="${s(k)}" stroke-width="${k==grp?3.5:2}" opacity="${o(k)}"/><text x="${L+w+6}" y="${Y(P[k](40))+5}" opacity="${o(k)}">${k=='h'?'Healthy':'Alzheimer\'s'}</text>`).join('')}`}
+const pro=new ResizeObserver(plast);pro.observe(ps);
+function sai(){const v=grp=='h'?52:86;$('saib').style.width=v+'%';$('saiv').textContent=v+'%';$('sait').textContent=grp=='h'?'Strong dampening: the acetylcholine circuit is working.':'Weak dampening: a sign of acetylcholine loss.'}
+$('grp').onclick=e=>{const b=e.target.closest('button');if(!b)return;grp=b.dataset.v;$('grp').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));sai();plast()};sai();
+
+const M=[{n:"EEG",t:.001,s:20,c:0,w:"Excellent (ms)",p:"Poor",d:"No",y:"Yes"},{n:"TMS",t:.003,s:10,c:1,w:"Excellent (ms)",p:"Fair (~1 cm)",d:"No, 2–3 cm",y:"Yes"},
+{n:"fMRI",t:2,s:2,c:0,w:"Slow (seconds)",p:"Good (~2 mm)",d:"Yes",y:"Yes"},{n:"Lesion studies",t:3e5,s:10,c:1,w:"None (permanent)",p:"Varies",d:"Yes",y:"Patients only"},
+{n:"Intracranial",t:.001,s:1.5,c:1,w:"Excellent",p:"Excellent",d:"Yes",y:"Epilepsy patients"},{n:"Optogenetics",t:.001,s:.02,c:1,w:"Excellent",p:"Single cell types",d:"Yes",y:"Animals only"}];
+$('tb').innerHTML=M.map(m=>`<tr><td><b>${m.n}</b></td><td>${m.w}</td><td>${m.p}</td><td>${m.d}</td><td>${m.c?'Yes':'No'}</td><td>${m.y}</td></tr>`).join('');
+const mp=$('map'),mpv=mp.querySelector('svg');
+function map(){const W=mp.clientWidth,H=mp.clientHeight,L=20,R=20,Tp=20,B=46,w=W-L-R,h=H-Tp-B;const lg=Math.log10;
+const X=t=>L+(6-lg(t))/10*w,Y=s=>Tp+(lg(s)-lg(.006))/(lg(60)-lg(.006))*h;
+const xt=[[.001,'1 ms'],[1,'1 s'],[3600,'1 hour'],[6e5,'1 week']].filter((x,i)=>W>=520||i!=2);
+mpv.innerHTML=`<rect x="${X(.3)}" y="${Tp}" width="${L+w-X(.3)}" height="${Y(.5)-Tp}" fill="var(--soft)"/><text x="${L+w-8}" y="${Y(.5)-10}" text-anchor="end" fill="var(--field)" stroke="none">ideal: precise when and where</text>
+${xt.map(([t,l])=>`<line x1="${X(t)}" x2="${X(t)}" y1="${Tp}" y2="${Tp+h}" stroke="var(--line)"/><text x="${X(t)}" y="${Tp+h+20}" text-anchor="middle">${l}</text>`).join('')}
+${[[.01,'cells'],[1,'1 mm'],[10,'1 cm']].map(([s,l])=>`<line x1="${L}" x2="${L+w}" y1="${Y(s)}" y2="${Y(s)}" stroke="var(--line)"/><text x="${L+w-4}" y="${Y(s)-6}" text-anchor="end" fill="var(--mute)">${l}</text>`).join('')}
+<text x="${L+w/2}" y="${H-4}" text-anchor="middle" fill="var(--mute)">time precision → finer</text>
+${M.map(m=>`<circle cx="${X(m.t)}" cy="${Y(m.s)}" r="8" fill="${m.c?'var(--field)':'var(--bg)'}" stroke="var(--field)" stroke-width="3"/><text x="${X(m.t)<L+150?X(m.t)+14:X(m.t)-14}" y="${Y(m.s)+5}" text-anchor="${X(m.t)<L+150?'start':'end'}" font-weight="600">${m.n}</text>`).join('')}`}
+const mpo=new ResizeObserver(map);mpo.observe(mp);
+
+const tp=$('tep'),tpv=tp.querySelector('svg');const C=[[15,-1.2,5,'N15'],[30,1.6,6,'P30'],[45,-2,7,'N45'],[60,2.2,8,'P60'],[100,-4,16,'N100'],[180,3,26,'P180']];
+const v=t=>{let s=Math.sin(t*.11)*.12+Math.sin(t*.047)*.1;if(t>0)C.forEach(c=>s+=c[1]*Math.exp(-(((t-c[0])/c[2])**2)));return s};
+function tep(){const W=tp.clientWidth,H=tp.clientHeight,L=20,R=20,Tp=34,B=54,w=W-L-R,h=H-Tp-B;const X=t=>L+(t+40)/320*w,Y=a=>Tp+(1-(a+5)/9)*h;
+let d='';for(let t=-40;t<=280;t+=1)d+=(t>-40?'L':'M')+X(t)+' '+Y(v(t));
+const lab=C.filter((c,i)=>W>=520||i>3||i==1).map(c=>`<text x="${X(c[0])}" y="${c[1]>0?Y(v(c[0]))-10:Y(v(c[0]))+22}" text-anchor="middle" font-size="13">${c[3]}</text>`).join('');
+tpv.innerHTML=`<line x1="${L}" x2="${L+w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><line x1="${X(0)}" x2="${X(0)}" y1="${Tp-14}" y2="${Tp+h}" stroke="var(--zap)" stroke-width="3"/><text x="${X(0)+6}" y="${Tp-18}">TMS pulse</text>
+<path d="${d}" fill="none" stroke="var(--field)" stroke-width="2.5"/>${lab}
+${[0,100,200].map(t=>`<text x="${X(t)}" y="${H-B+22}" text-anchor="middle">${t}</text>`).join('')}<text x="${L+w/2}" y="${H-2}" text-anchor="middle" fill="var(--mute)">ms after the pulse</text>`}
+const tro=new ResizeObserver(tep);tro.observe(tp);
+
+const S=[["Kandel","In the sea slug Aplysia, learning strengthens synapses; long-term memory needs genes, new proteins and new connections."],
+["LTP","Long-term potentiation: lasting strengthening of synapses, the cellular basis of memory."],
+["Hippocampus","Needed to form new memories (patient H.M.), but storage ends up in the cortex. It sits too deep for TMS or EEG."],
+["TMS in humans","Virtual lesions test causation in healthy people, and repeated TMS produces LTP-like changes we can measure."],
+["Alzheimer's","Plasticity and acetylcholine signalling (SAI) are weaker, matching early memory loss. A candidate biomarker."],
+["Combine methods","EEG for when, fMRI for where, TMS for cause, lesions and intracranial data for depth."]];
+$('route').innerHTML=S.map(s=>`<div class="stop"><b>${s[0]}</b>${s[1]}</div>`).join('');
+
+const Q=[["Why can't fMRI alone show that a region causes a function?","Activation is correlational. The region could be reacting, running alongside the task, or responding to effort. To show cause you have to interfere with it, using TMS, lesions or, in animals, optogenetics."],
+["What does a lesion study show, and what doesn't it?","That a region is necessary, not that it does the whole job. H.M. kept older memories after losing his hippocampus, so long-term storage lies elsewhere, mainly in the cortex."],
+["What's the main limit of TMS for memory research?","Depth. It acts on roughly the top 2 to 3 cm, so it can't target the hippocampus directly. Researchers stimulate connected surface areas, like the precuneus, instead."],
+["Why combine TMS with EEG?","TMS interferes but can't record; EEG records with millisecond timing but can't interfere. Together they show how an area responds and how far the activity spreads."],
+["How could TMS help Alzheimer's research?","As a biomarker, through weaker SAI (acetylcholine loss) and weaker LTP-like plasticity, and as a possible treatment, like precuneus rTMS. Trials are still small."],
+["Why is episodic memory hard to study in mice?","They can't report reliving a moment (autonoetic consciousness). We can only test what-where-when behaviour, so the behaviour may match without the experience matching."]];
+$('qs').innerHTML=Q.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+}
+</script>
+
+</body>
+</html>
